@@ -45,10 +45,20 @@ const updateContact = async (req, res) => {
   res.json(updatedContact);
 };
 
+const updateStatusContact = async (req, res) => {
+  const { id } = req.params;
+  const updatedContact = await contactsService.updateContactById(id, req.body);
+  if (!updatedContact) {
+    throw HttpError(404, `Contact with id ${id} not found`);
+  }
+  res.json(updatedContact);
+};
+
 export default {
   getAllContacts: controllerWrapper(getAllContacts),
   getOneContact: controllerWrapper(getOneContact),
   deleteContact: controllerWrapper(deleteContact),
   createContact: controllerWrapper(createContact),
   updateContact: controllerWrapper(updateContact),
+  updateStatusContact: controllerWrapper(updateStatusContact),
 };

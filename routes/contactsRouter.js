@@ -4,6 +4,7 @@ import validateBody from '../helpers/validateBody.js';
 import {
   createContactSchema,
   updateContactSchema,
+  updateStatusContactSchema,
 } from '../schemas/contactsSchemas.js';
 
 const contactsRouter = express.Router();
@@ -24,6 +25,12 @@ contactsRouter.put(
   '/:id',
   validateBody(updateContactSchema),
   contactsControllers.updateContact
+);
+
+contactsRouter.put(
+  '/:id/favorite',
+  validateBody(updateStatusContactSchema),
+  contactsControllers.updateStatusContact
 );
 
 export default contactsRouter;
