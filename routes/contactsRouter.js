@@ -27,7 +27,7 @@ contactsRouter.put(
   contactsControllers.updateContact
 );
 
-contactsRouter.put(
+contactsRouter.patch(
   '/:id/favorite',
   validateBody(updateStatusContactSchema),
   contactsControllers.updateStatusContact
