@@ -5,16 +5,16 @@ import controllerWrapper from '../decorators/controllerWrapper.js';
 import HttpError from '../helpers/HttpError.js';
 
 const getAllContacts = async (req, res) => {
-  const contacts = await contactsService.listContacts();
-  if (!contacts) {
-    throw HttpError(404, 'Contacts not found');
-  }
+  const { id: owner } = req.user;
+  const { page, limit, favorite } = req.query;
+  const contacts = await contactsService.listContacts({ owner, page, limit, favorite });
   res.json(contacts);
 };
 
 const getOneContact = async (req, res) => {
   const { id } = req.params;
-  const contact = await contactsService.getContactById(id);
+  const { id: owner } = req.user;
+  const contact = await contactsService.getContactById(id, owner);
   if (!contact) {
     throw HttpError(404, `Contact with id ${id} not found`);
   }
@@ -23,7 +23,8 @@ const getOneContact = async (req, res) => {
 
 const deleteContact = async (req, res) => {
   const { id } = req.params;
-  const contact = await contactsService.removeContact(id);
+  const { id: owner } = req.user;
+  const contact = await contactsService.removeContact(id, owner);
   if (!contact) {
     throw HttpError(404, `Contact with id ${id} not found`);
   }
@@ -31,14 +32,15 @@ const deleteContact = async (req, res) => {
 };
 
 const createContact = async (req, res) => {
-  const { name, email, phone } = req.body;
-  const newContact = await contactsService.addContact(name, email, phone);
+  const { id: owner } = req.user;
+  const newContact = await contactsService.addContact(req.body, owner);
   res.status(201).json(newContact);
 };
 
 const updateContact = async (req, res) => {
   const { id } = req.params;
-  const updatedContact = await contactsService.updateContactById(id, req.body);
+  const { id: owner } = req.user;
+  const updatedContact = await contactsService.updateContactById(id, req.body, owner);
   if (!updatedContact) {
     throw HttpError(404, `Contact with id ${id} not found`);
   }
@@ -47,7 +49,8 @@ const updateContact = async (req, res) => {
 
 const updateStatusContact = async (req, res) => {
   const { id } = req.params;
-  const updatedContact = await contactsService.updateContactById(id, req.body);
+  const { id: owner } = req.user;
+  const updatedContact = await contactsService.updateContactById(id, req.body, owner);
   if (!updatedContact) {
     throw HttpError(404, `Contact with id ${id} not found`);
   }

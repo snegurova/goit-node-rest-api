@@ -1,0 +1,54 @@
+### Register
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "123456"
+}
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "123456"
+}
+
+### Current user
+GET {{host}}/api/auth/current
+Authorization: Bearer {{token}}
+
+### Create contact
+POST {{host}}/api/contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Anna",
+  "email": "anna@example.com",
+  "phone": "123456789",
+  "favorite": false
+}
+
+### Get contacts
+GET {{host}}/api/contacts
+Authorization: Bearer {{token}}
+
+### Get favorite contacts
+GET {{host}}/api/contacts?favorite=true
+Authorization: Bearer {{token}}
+
+### Update subscription
+PATCH {{host}}/api/auth/subscription
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "subscription": "pro"
+}
+
+### Logout
+POST {{host}}/api/auth/logout
+Authorization: Bearer {{token}}

@@ -1,15 +1,32 @@
 import Contact from '../db/Contact.js';
 
-export const listContacts = () => {
-  return Contact.findAll();
+export const listContacts = ({ owner, page = 1, limit = 20, favorite }) => {
+  const normalizedPage = Number(page) > 0 ? Number(page) : 1;
+  const normalizedLimit = Number(limit) > 0 ? Number(limit) : 20;
+  const where = { owner };
+
+  if (favorite !== undefined) {
+    where.favorite = favorite === 'true';
+  }
+
+  return Contact.findAll({
+    where,
+    limit: normalizedLimit,
+    offset: (normalizedPage - 1) * normalizedLimit,
+  });
 };
 
-export const getContactById = (contactId) => {
-  return Contact.findByPk(contactId);
+export const getContactById = (contactId, owner) => {
+  return Contact.findOne({
+    where: {
+      id: contactId,
+      owner,
+    },
+  });
 };
 
-export const removeContact = async (contactId) => {
-  const contact = await getContactById(contactId);
+export const removeContact = async (contactId, owner) => {
+  const contact = await getContactById(contactId, owner);
   if (!contact) {
     return null;
   }
@@ -18,16 +35,15 @@ export const removeContact = async (contactId) => {
   return contact;
 };
 
-export const addContact = (name, email, phone) => {
+export const addContact = (data, owner) => {
   return Contact.create({
-    name,
-    email,
-    phone,
+    ...data,
+    owner,
   });
 };
 
-export const updateContactById = async (id, data) => {
-  const contact = await getContactById(id);
+export const updateContactById = async (id, data, owner) => {
+  const contact = await getContactById(id, owner);
   if (!contact) {
     return null;
   }

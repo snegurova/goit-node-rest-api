@@ -5,3 +5,4 @@ node_modules
 .yarn
 .env
 .DS_Store
+/http-client.private.env.json
