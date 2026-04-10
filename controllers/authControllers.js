@@ -1,8 +1,13 @@
+import fs from 'fs/promises';
+import path from 'path';
 import bcrypt from 'bcryptjs';
+import gravatar from 'gravatar';
 import jwt from 'jsonwebtoken';
 import User from '../db/User.js';
 import controllerWrapper from '../decorators/controllerWrapper.js';
 import HttpError from '../helpers/HttpError.js';
+
+const avatarsDir = path.resolve('public', 'avatars');
 
 const register = async (req, res) => {
   const { email, password } = req.body;
@@ -13,9 +18,15 @@ const register = async (req, res) => {
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
+  const avatarURL = gravatar.url(email, {
+    s: '250',
+    d: 'retro',
+    protocol: 'https',
+  });
   const user = await User.create({
     email,
     password: hashedPassword,
+    avatarURL,
   });
 
   res.status(201).json({
@@ -95,10 +106,46 @@ const updateSubscription = async (req, res) => {
   });
 };
 
+const updateAvatar = async (req, res) => {
+  const { user, file } = req;
+
+  if (!user) {
+    throw HttpError(401, 'Not authorized');
+  }
+
+  if (!file) {
+    throw HttpError(400, 'Avatar file is required');
+  }
+
+  const extension = path.extname(file.originalname) || '.jpg';
+  const fileName = `${user.id}_${Date.now()}${extension}`;
+  const newAvatarPath = path.join(avatarsDir, fileName);
+  const previousAvatarURL = user.avatarURL;
+
+  await fs.rename(file.path, newAvatarPath);
+
+  const avatarURL = `/avatars/${fileName}`;
+  await user.update({ avatarURL });
+
+  if (previousAvatarURL?.startsWith('/avatars/')) {
+    const previousAvatarPath = path.join(
+      avatarsDir,
+      path.basename(previousAvatarURL)
+    );
+
+    if (previousAvatarPath !== newAvatarPath) {
+      await fs.unlink(previousAvatarPath).catch(() => null);
+    }
+  }
+
+  res.json({ avatarURL });
+};
+
 export default {
   register: controllerWrapper(register),
   login: controllerWrapper(login),
   logout: controllerWrapper(logout),
   getCurrent: controllerWrapper(getCurrent),
   updateSubscription: controllerWrapper(updateSubscription),
+  updateAvatar: controllerWrapper(updateAvatar),
 };

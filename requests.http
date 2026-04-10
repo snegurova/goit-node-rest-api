@@ -52,3 +52,15 @@ Content-Type: application/json
 ### Logout
 POST {{host}}/api/auth/logout
 Authorization: Bearer {{token}}
+
+### Upload avatar
+PATCH {{host}}/api/auth/avatars
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="avatar"; filename="sample-avatar.svg"
+Content-Type: image/svg+xml
+
+< ./public/avatars/sample-avatar.svg
+--WebAppBoundary--
