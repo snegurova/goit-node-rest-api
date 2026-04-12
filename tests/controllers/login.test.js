@@ -20,6 +20,16 @@ jest.mock('jsonwebtoken', () => ({
   },
 }));
 
+jest.mock('nanoid', () => ({
+  __esModule: true,
+  nanoid: jest.fn(() => 'mocked-verification-token'),
+}));
+
+jest.mock('../../services/emailServices.js', () => ({
+  __esModule: true,
+  sendVerificationEmail: jest.fn(),
+}));
+
 const User = require('../../db/User.js').default;
 const bcrypt = require('bcryptjs').default;
 const jwt = require('jsonwebtoken').default;
@@ -56,6 +66,7 @@ const loginUser = async () => {
     email: 'test@example.com',
     password: 'hashed-password',
     subscription: 'starter',
+    verify: true,
     update: jest.fn().mockResolvedValue(undefined),
   };
 

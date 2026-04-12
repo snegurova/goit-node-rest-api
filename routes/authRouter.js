@@ -5,6 +5,7 @@ import authenticate from '../middleware/authenticate.js';
 import upload from '../middleware/upload.js';
 import {
   authSchema,
+  resendVerificationEmailSchema,
   updateSubscriptionSchema,
 } from '../schemas/authSchemas.js';
 
@@ -17,6 +18,14 @@ authRouter.post(
 );
 
 authRouter.post('/login', validateBody(authSchema), authControllers.login);
+
+authRouter.get('/verify/:verificationToken', authControllers.verifyEmail);
+
+authRouter.post(
+  '/verify',
+  validateBody(resendVerificationEmailSchema),
+  authControllers.resendVerificationEmail
+);
 
 authRouter.post('/logout', authenticate, authControllers.logout);
 

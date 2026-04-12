@@ -3026,6 +3026,7 @@ __metadata:
     morgan: "npm:^1.10.0"
     multer: "npm:^2.1.1"
     nanoid: "npm:^5.1.5"
+    nodemailer: "npm:^8.0.5"
     nodemon: "npm:^3.0.2"
     pg: "npm:^8.16.3"
     pg-hstore: "npm:^2.3.4"
@@ -4344,6 +4345,13 @@ __metadata:
   version: 2.0.37
   resolution: "node-releases@npm:2.0.37"
   checksum: 10c0/306df89190b3225d0cb001260de52f0befd225a782ec85311ce97b0aa3b2e22f5e4e4c00395c6dc9bc9ef440c64723f6205fe1e27d32b8dd1d140891fbadf901
+  languageName: node
+  linkType: hard
+
+"nodemailer@npm:^8.0.5":
+  version: 8.0.5
+  resolution: "nodemailer@npm:8.0.5"
+  checksum: 10c0/5e8450499bd059c56d74ba96fa5f9928de2ecdae0d53c083dba5661d797114c1f9524d30f992d0263cc5a7dcf5a54b9c1d92dc1f766da150c9d0bde7d3798431
   languageName: node
   linkType: hard
 

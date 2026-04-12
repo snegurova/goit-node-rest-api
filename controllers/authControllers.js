@@ -3,9 +3,11 @@ import path from 'path';
 import bcrypt from 'bcryptjs';
 import gravatar from 'gravatar';
 import jwt from 'jsonwebtoken';
+import { nanoid } from 'nanoid';
 import User from '../db/User.js';
 import controllerWrapper from '../decorators/controllerWrapper.js';
 import HttpError from '../helpers/HttpError.js';
+import { sendVerificationEmail } from '../services/emailServices.js';
 
 const avatarsDir = path.resolve('public', 'avatars');
 
@@ -23,11 +25,15 @@ const register = async (req, res) => {
     d: 'retro',
     protocol: 'https',
   });
+  const verificationToken = nanoid();
   const user = await User.create({
     email,
     password: hashedPassword,
     avatarURL,
+    verificationToken,
   });
+
+  await sendVerificationEmail(email, verificationToken);
 
   res.status(201).json({
     user: {
@@ -43,6 +49,10 @@ const login = async (req, res) => {
 
   if (!user) {
     throw HttpError(401, 'Email or password is wrong');
+  }
+
+  if (!user.verify) {
+    throw HttpError(401, 'Email not verified');
   }
 
   const isPasswordMatch = await bcrypt.compare(password, user.password);
@@ -87,6 +97,49 @@ const getCurrent = async (req, res) => {
   res.json({
     email: user.email,
     subscription: user.subscription,
+  });
+};
+
+const verifyEmail = async (req, res) => {
+  const { verificationToken } = req.params;
+  const user = await User.findOne({ where: { verificationToken } });
+
+  if (!user) {
+    throw HttpError(404, 'User not found');
+  }
+
+  await user.update({
+    verify: true,
+    verificationToken: null,
+  });
+
+  res.json({
+    message: 'Verification successful',
+  });
+};
+
+const resendVerificationEmail = async (req, res) => {
+  const { email } = req.body;
+  const user = await User.findOne({ where: { email } });
+
+  if (!user) {
+    throw HttpError(404, 'User not found');
+  }
+
+  if (user.verify) {
+    throw HttpError(400, 'Verification has already been passed');
+  }
+
+  const verificationToken = user.verificationToken || nanoid();
+
+  if (verificationToken !== user.verificationToken) {
+    await user.update({ verificationToken });
+  }
+
+  await sendVerificationEmail(email, verificationToken);
+
+  res.json({
+    message: 'Verification email sent',
   });
 };
 
@@ -146,6 +199,8 @@ export default {
   login: controllerWrapper(login),
   logout: controllerWrapper(logout),
   getCurrent: controllerWrapper(getCurrent),
+  verifyEmail: controllerWrapper(verifyEmail),
+  resendVerificationEmail: controllerWrapper(resendVerificationEmail),
   updateSubscription: controllerWrapper(updateSubscription),
   updateAvatar: controllerWrapper(updateAvatar),
 };

@@ -16,6 +16,17 @@ Content-Type: application/json
   "password": "123456"
 }
 
+### Verify email
+GET {{host}}/api/auth/verify/{{verificationToken}}
+
+### Resend verification email
+POST {{host}}/api/auth/verify
+Content-Type: application/json
+
+{
+  "email": "test@example.com"
+}
+
 ### Current user
 GET {{host}}/api/auth/current
 Authorization: Bearer {{token}}
